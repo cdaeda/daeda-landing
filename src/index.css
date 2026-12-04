@@ -6,7 +6,7 @@ html {
   scroll-behavior: smooth;
   background: var(--color-background-body);
   /* Anchor jumps land just below the fixed nav. */
-  scroll-padding-top: 64px;
+  scroll-padding-top: 84px;
   /* No visible scrollbar; wheel, trackpad, touch and keys still scroll. */
   scrollbar-width: none;
 }
