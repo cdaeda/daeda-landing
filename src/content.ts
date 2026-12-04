@@ -26,7 +26,7 @@ export const site = {
   name: 'Daeda Group',
   email: 'chris.larsen@daeda.net',
   location: 'Charlotte, NC · Working everywhere',
-  tagline: 'Your fractional Chief AI Officer',
+  tagline: 'Your micro-fractional Chief AI Officer',
 };
 
 export const useCases: UseCase[] = [
@@ -114,7 +114,7 @@ export const useCases: UseCase[] = [
 
 export const positioning = {
   eyebrow: 'Who we are',
-  headline: 'Your fractional Chief AI Officer.',
+  headline: 'Your micro-fractional Chief AI Officer.',
   headlineAccent: 'Without the CAIO price tag.',
   body:
     'Daeda Group gives one-person startups, growing teams and established enterprises the same senior AI leadership large companies hire for. We set the strategy, build the systems and stay on call as you grow, at a fraction of the cost of a full-time executive.',
@@ -173,7 +173,7 @@ export const contact = {
     'Customer support',
     'Data & analytics',
     'Training my team',
-    'Fractional CAIO',
+    'Micro-fractional CAIO',
     'Not sure yet',
   ],
 };
