@@ -129,7 +129,7 @@ export const positioning = {
 export const currentClients: { name: string; note?: string; url: string; logo: string; squareLogo?: boolean }[] = [
   { name: 'Celara.ai', note: 'Governed AI agent harness', url: 'https://www.celara.ai/', logo: '/logos/clients/celara.svg', squareLogo: true },
   { name: 'AJ Gallagher', note: 'Insurance', url: 'https://www.ajg.com/', logo: '/logos/clients/ajg.png' },
-  { name: 'Cardio Intelligence AI', note: 'Healthcare AI', url: 'https://cardiointelligence.org/', logo: '/logos/clients/cardiointelligence.png' },
+  { name: 'Cardio Intelligence AI Foundation', note: 'Healthcare AI', url: 'https://cardiointelligence.org/', logo: '/logos/clients/cardiointelligence.png' },
   { name: 'Health Assert', note: 'Healthcare', url: 'https://healthassert.com/', logo: '/logos/clients/healthassert.png' },
   { name: 'CourtTime.ai', note: 'Sports tech', url: 'https://courttime.ai/', logo: '/logos/clients/courttime.png' },
   { name: 'Sessions.tennis', note: 'Sports community', url: 'https://sessions.tennis/', logo: '/logos/clients/sessions.png' },
