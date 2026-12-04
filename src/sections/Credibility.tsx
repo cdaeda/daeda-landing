@@ -122,6 +122,16 @@ export default function Credibility() {
 }
 
 const marquee = stylex.keyframes({to: {transform: 'translateX(-50%)'}});
+/** A quick playful wiggle that settles back to rest. */
+const jiggle = stylex.keyframes({
+  '0%, 100%': {transform: 'rotate(0deg)'},
+  '15%': {transform: 'rotate(-2deg) scale(1.02)'},
+  '30%': {transform: 'rotate(1.75deg) scale(1.02)'},
+  '45%': {transform: 'rotate(-1.25deg) scale(1.015)'},
+  '60%': {transform: 'rotate(0.75deg) scale(1.01)'},
+  '75%': {transform: 'rotate(-0.25deg)'},
+});
+const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)';
 
 const styles = stylex.create({
   clientLogo: {
@@ -166,6 +176,9 @@ const styles = stylex.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: 'var(--color-border)',
+    animationName: {default: null, ':hover': jiggle, [REDUCED_MOTION]: 'none'},
+    animationDuration: '520ms',
+    animationTimingFunction: 'ease-in-out',
   },
   ctaCard: {
     backgroundColor: 'color-mix(in srgb, var(--color-accent) 7%, transparent)',
