@@ -46,14 +46,9 @@ export default function Hero({ onTalk }: Props) {
           <span className="only-vertical">Let’s talk about this</span>
           <ArrowRight size={18} />
         </button>
-        <p className="mt-3 sm:mt-4 text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-ink-3">
-          <span className="only-horizontal">Drag, swipe or use ← → to explore</span>
-          <span className="only-vertical">Swipe to explore</span>
-          {' · '}{useCases.length} ways AI helps
-        </p>
       </div>
 
-      <a href="#who" className="scroll-cue relative z-10 mx-auto mt-1 sm:mt-3" aria-label="Scroll to learn more">
+      <a href="#who" className="scroll-cue relative z-10 mx-auto mt-3 sm:mt-6" aria-label="Scroll to learn more">
         <ChevronDown size={22} />
       </a>
     </section>
