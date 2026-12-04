@@ -4,7 +4,6 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
-import {Card} from '@astryxdesign/core/Card';
 import {ClickableCard} from '@astryxdesign/core/ClickableCard';
 import {Divider} from '@astryxdesign/core/Divider';
 import {positioning, currentClients, priorExperience} from '../content';
@@ -65,12 +64,20 @@ export default function Credibility() {
           <Grid columns={{minWidth: 160, max: 4}} gap={3}>
             {currentClients.map((c, i) => (
               <Reveal key={c.name} delay={(i % 4) * 70}>
-                <Card xstyle={styles.clientCard}>
+                <ClickableCard
+                  href={c.url}
+                  target="_blank"
+                  label={`${c.name} (opens in a new tab)`}
+                  xstyle={styles.clientCard}
+                >
                   <VStack justify="between" gap={3} height="100%">
-                    <Text weight="medium" xstyle={styles.clientName}>{c.name}</Text>
+                    <HStack gap={3} align="center">
+                      <img src={c.logo} alt="" width={40} height={40} {...stylex.props(styles.clientLogo)} />
+                      <Text weight="medium" xstyle={styles.clientName}>{c.name}</Text>
+                    </HStack>
                     {c.note && <Text type="supporting" color="secondary">{c.note}</Text>}
                   </VStack>
-                </Card>
+                </ClickableCard>
               </Reveal>
             ))}
             <Reveal delay={210}>
@@ -117,6 +124,13 @@ export default function Credibility() {
 const marquee = stylex.keyframes({to: {transform: 'translateX(-50%)'}});
 
 const styles = stylex.create({
+  clientLogo: {
+    width: 40,
+    height: 40,
+    flexShrink: 0,
+    borderRadius: 'var(--radius-element)',
+    objectFit: 'contain',
+  },
   section: {
     paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
     paddingBlock: {default: 80, [SM]: 112},
