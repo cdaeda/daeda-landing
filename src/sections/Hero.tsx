@@ -16,6 +16,8 @@ interface Props {
 
 const SM = '@media (min-width: 640px)';
 const VERTICAL = '@media (orientation: portrait) and (max-width: 900px)';
+/** Short landscape screens (e.g. 13" laptops, 1366x768): tighten vertical rhythm. */
+const SHORT = '@media (min-width: 640px) and (max-height: 860px)';
 
 export default function Hero({onTalk}: Props) {
   const [index, setIndex] = useState(0);
@@ -79,9 +81,9 @@ const bob = stylex.keyframes({
 const styles = stylex.create({
   hero: {
     position: 'relative',
-    height: '100svh',
-    minHeight: 600,
-    paddingTop: {default: 68, [SM]: 76},
+    // Fill the screen, but grow past it rather than letting the wheel overlap the text.
+    minHeight: '100svh',
+    paddingTop: {default: 88, [SM]: 96},
     paddingBottom: {default: 'var(--spacing-3)', [SM]: 'var(--spacing-6)'},
     overflow: 'hidden',
     backgroundImage:
@@ -89,10 +91,10 @@ const styles = stylex.create({
   },
   top: {
     paddingInline: 'var(--spacing-5)',
-    marginTop: {default: '1.5vh', [SM]: '5vh'},
+    marginTop: {default: '1.5vh', [SM]: '5vh', [SHORT]: '1vh'},
   },
   headline: {
-    fontSize: 'clamp(44px, 8.2vw, 128px)',
+    fontSize: {default: 'clamp(44px, 8.2vw, 128px)', [SHORT]: 'clamp(44px, min(8.2vw, 11vh), 128px)'},
     lineHeight: 0.95,
     letterSpacing: '-0.035em',
     fontWeight: 'var(--font-weight-medium)',
@@ -114,8 +116,9 @@ const styles = stylex.create({
   },
   wheel: {
     flexGrow: 1,
-    minHeight: 0,
-    marginBlock: {default: 'var(--spacing-1)', [SM]: 'var(--spacing-6)'},
+    flexShrink: 0,
+    minHeight: {default: 230, [SM]: 250},
+    marginBlock: {default: 'var(--spacing-1)', [SM]: 'var(--spacing-6)', [SHORT]: 'var(--spacing-2)'},
     paddingInline: {default: 'var(--spacing-2)', [SM]: 'var(--spacing-6)'},
   },
   pitch: {
@@ -130,7 +133,7 @@ const styles = stylex.create({
   ctaLong: {display: {default: 'inline', [VERTICAL]: 'none'}},
   ctaShort: {display: {default: 'none', [VERTICAL]: 'inline'}},
   cue: {
-    marginTop: {default: 'var(--spacing-3)', [SM]: 'var(--spacing-6)'},
+    marginTop: {default: 'var(--spacing-3)', [SM]: 'var(--spacing-6)', [SHORT]: 'var(--spacing-2)'},
     animationName: bob,
     animationDuration: '2.4s',
     animationIterationCount: 'infinite',

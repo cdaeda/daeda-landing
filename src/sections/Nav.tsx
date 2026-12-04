@@ -45,13 +45,16 @@ const styles = stylex.create({
     zIndex: 50,
     backgroundColor: 'transparent',
     borderBottomWidth: 0,
+    // Sit 20px lower at the top of the page; tuck back up once scrolling.
+    paddingTop: 20,
     paddingInline: {default: 'var(--spacing-4)', [DESKTOP]: 'var(--spacing-8)'},
-    transitionProperty: 'background-color, backdrop-filter',
+    transitionProperty: 'background-color, backdrop-filter, padding-top',
     transitionDuration: 'var(--duration-medium)',
   },
   scrolled: {
     backgroundColor: 'color-mix(in srgb, var(--color-background-body) 82%, transparent)',
     backdropFilter: 'blur(12px)',
+    paddingTop: 0,
   },
   desktopOnly: {display: {default: 'none', [DESKTOP]: 'inline'}},
 });
