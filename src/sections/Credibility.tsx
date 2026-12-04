@@ -72,7 +72,7 @@ export default function Credibility() {
                 >
                   <VStack justify="between" gap={3} height="100%">
                     <HStack gap={3} align="center">
-                      <img src={c.logo} alt="" width={40} height={40} {...stylex.props(styles.clientLogo, c.squareLogo && styles.clientLogoSquare)} />
+                      <img src={c.logo} alt="" width={40} height={40} {...stylex.props(styles.clientLogo)} />
                       <Text weight="medium" xstyle={styles.clientName}>{c.name}</Text>
                     </HStack>
                     {c.note && <Text type="supporting" color="secondary">{c.note}</Text>}
@@ -128,11 +128,9 @@ const styles = stylex.create({
     width: 40,
     height: 40,
     flexShrink: 0,
-    borderRadius: 'var(--radius-element)',
+    borderRadius: 4,
     objectFit: 'contain',
   },
-  // Brandmarks that are meant to read as squares get only a slight rounding.
-  clientLogoSquare: {borderRadius: 4},
   section: {
     paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
     paddingBlock: {default: 80, [SM]: 112},

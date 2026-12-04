@@ -126,8 +126,8 @@ export const positioning = {
 };
 
 /** Current Daeda Group clients. `note` is optional. */
-export const currentClients: { name: string; note?: string; url: string; logo: string; squareLogo?: boolean }[] = [
-  { name: 'Celara.ai', note: 'Governed AI agent harness', url: 'https://www.celara.ai/', logo: '/logos/clients/celara.svg', squareLogo: true },
+export const currentClients: { name: string; note?: string; url: string; logo: string }[] = [
+  { name: 'Celara.ai', note: 'Governed AI agent harness', url: 'https://www.celara.ai/', logo: '/logos/clients/celara.svg' },
   { name: 'AJ Gallagher', note: 'Insurance', url: 'https://www.ajg.com/', logo: '/logos/clients/ajg.png' },
   { name: 'Cardio Intelligence AI Foundation', note: 'Healthcare AI', url: 'https://cardiointelligence.org/', logo: '/logos/clients/cardiointelligence.png' },
   { name: 'Health Assert', note: 'Healthcare', url: 'https://healthassert.com/', logo: '/logos/clients/healthassert.png' },
