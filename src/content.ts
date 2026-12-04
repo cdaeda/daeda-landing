@@ -127,8 +127,8 @@ export const positioning = {
 
 /** Current Daeda Group clients. `note` is optional. */
 export const currentClients: { name: string; note?: string }[] = [
-  { name: 'Celara.ai' },
-  { name: 'JG Gallagher' },
+  { name: 'Celara.ai', note: 'Governed AI agent harness' },
+  { name: 'JG Gallagher', note: 'Insurance' },
   { name: 'Cardio Intelligence AI', note: 'Healthcare AI' },
   { name: 'Health Assert', note: 'Healthcare' },
   { name: 'CourtTime.ai', note: 'Sports tech' },

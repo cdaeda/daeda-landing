@@ -37,7 +37,7 @@ export default function Credibility() {
             <div>
               <p className="eyebrow mb-4">Working with today</p>
               <h2 className="section-title-sm">
-                Startups, healthcare AI, sports tech <em className="accent-serif">and a high school arts program.</em>
+                Building alongside <em className="accent-serif">teams like yours.</em>
               </h2>
             </div>
           </div>
