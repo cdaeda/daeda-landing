@@ -119,9 +119,9 @@ const marquee = stylex.keyframes({to: {transform: 'translateX(-50%)'}});
 const styles = stylex.create({
   section: {
     paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
-    paddingBlock: {default: 96, [SM]: 144},
+    paddingBlock: {default: 80, [SM]: 112},
   },
-  sectionTight: {paddingTop: 0},
+  sectionTight: {paddingTop: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-8)'}, paddingBottom: {default: 80, [SM]: 96}},
   title: {
     fontSize: 'clamp(38px, 5.6vw, 80px)',
     lineHeight: 1,
@@ -146,7 +146,7 @@ const styles = stylex.create({
   },
   pillarTitle: {fontSize: 26},
   clientCard: {
-    minHeight: {default: 112, [SM]: 160},
+    minHeight: {default: 104, [SM]: 128},
     height: '100%',
     backgroundColor: 'color-mix(in srgb, var(--color-text-primary) 2.5%, transparent)',
     borderWidth: 1,
@@ -158,10 +158,10 @@ const styles = stylex.create({
     borderColor: 'color-mix(in srgb, var(--color-accent) 35%, transparent)',
   },
   clientName: {fontSize: {default: 17, [SM]: 22}, lineHeight: 1.2},
-  experience: {marginTop: {default: 'var(--spacing-10)', [SM]: 'var(--spacing-12)'}},
+  experience: {marginTop: {default: 'var(--spacing-8)', [SM]: 'var(--spacing-10)'}},
   marquee: {
     overflow: 'hidden',
-    marginTop: 'var(--spacing-10)',
+    marginTop: 'var(--spacing-6)',
     maskImage: 'linear-gradient(90deg, transparent, black 10%, black 90%, transparent)',
   },
   track: {
@@ -183,5 +183,5 @@ const styles = stylex.create({
     filter: 'brightness(0) invert(1)',
     opacity: 0.55,
   },
-  disclaimer: {marginTop: 'var(--spacing-8)'},
+  disclaimer: {marginTop: 'var(--spacing-5)'},
 });

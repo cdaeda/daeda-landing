@@ -2,7 +2,15 @@
  * Page-level globals only. Component styling lives in StyleX (xstyle) and the
  * Daeda theme (src/theme/daeda.ts).
  */
-html { scroll-behavior: smooth; background: var(--color-background-body); }
+html {
+  scroll-behavior: smooth;
+  background: var(--color-background-body);
+  /* Anchor jumps land just below the fixed nav. */
+  scroll-padding-top: 64px;
+  /* No visible scrollbar; wheel, trackpad, touch and keys still scroll. */
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar { display: none; }
 body { background: var(--color-background-body); overflow-x: clip; }
 ::selection { background: var(--color-accent-muted); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

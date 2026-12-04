@@ -174,7 +174,7 @@ const styles = stylex.create({
   section: {
     position: 'relative',
     paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
-    paddingBlock: {default: 96, [SM]: 144},
+    paddingBlock: {default: 80, [SM]: 112},
     borderTopWidth: 1,
     borderTopStyle: 'solid',
     borderTopColor: 'var(--color-border)',
