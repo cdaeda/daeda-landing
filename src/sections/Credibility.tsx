@@ -1,74 +1,98 @@
-import { positioning, currentClients, priorExperience } from '../content';
+import * as stylex from '@stylexjs/stylex';
+import {VStack} from '@astryxdesign/core/VStack';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Grid} from '@astryxdesign/core/Grid';
+import {Heading} from '@astryxdesign/core/Heading';
+import {Text} from '@astryxdesign/core/Text';
+import {Card} from '@astryxdesign/core/Card';
+import {ClickableCard} from '@astryxdesign/core/ClickableCard';
+import {Divider} from '@astryxdesign/core/Divider';
+import {positioning, currentClients, priorExperience} from '../content';
+import {Reveal} from '../components/Reveal';
+
+const SM = '@media (min-width: 640px)';
+const LG = '@media (min-width: 1024px)';
 
 export default function Credibility() {
   const logos = priorExperience.logos;
   return (
     <>
-      <section id="who" className="relative px-6 sm:px-10 py-24 sm:py-36">
-        <div className="mx-auto max-w-[1200px] grid lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-20 items-end">
-          <div className="reveal">
-            <p className="eyebrow mb-6">{positioning.eyebrow}</p>
-            <h2 className="section-title">
-              {positioning.headline}{' '}
-              <em className="accent-serif">{positioning.headlineAccent}</em>
-            </h2>
-          </div>
-          <p className="reveal text-[17px] sm:text-[19px] leading-relaxed text-ink-2">{positioning.body}</p>
-        </div>
+      <VStack as="section" id="who" align="center" xstyle={styles.section}>
+        <VStack gap={10} width="100%" maxWidth={1200}>
+          <Grid columns={{minWidth: 320, max: 2}} gap={10} align="end">
+            <Reveal>
+              <VStack gap={5}>
+                <Text type="eyebrow" color="accent">{positioning.eyebrow}</Text>
+                <Heading level={2} xstyle={styles.title}>
+                  {positioning.headline}{' '}
+                  <Text type="accent">{positioning.headlineAccent}</Text>
+                </Heading>
+              </VStack>
+            </Reveal>
+            <Reveal>
+              <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{positioning.body}</Text>
+            </Reveal>
+          </Grid>
 
-        <div className="mx-auto max-w-[1200px] mt-16 sm:mt-24 grid sm:grid-cols-3 border-t border-white/10">
-          {positioning.pillars.map((p, i) => (
-            <div
-              key={p.title}
-              className={`reveal py-8 sm:py-10 sm:px-8 ${i > 0 ? 'border-t sm:border-t-0 sm:border-l border-white/10' : 'sm:pl-0'}`}
-              style={{ transitionDelay: `${i * 90}ms` }}
-            >
-              <span className="text-gold font-mono text-[13px]">0{i + 1}</span>
-              <h3 className="mt-3 text-[26px] font-medium text-ink">{p.title}</h3>
-              <p className="mt-2 text-ink-2 leading-relaxed">{p.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+          <VStack gap={0}>
+            <Divider />
+            <Grid columns={{minWidth: 240, max: 3}} gap={0}>
+              {positioning.pillars.map((p, i) => (
+                <Reveal key={p.title} delay={i * 90}>
+                  <VStack gap={2} xstyle={[styles.pillar, i > 0 && styles.pillarRule]}>
+                    <Text type="code" color="accent">0{i + 1}</Text>
+                    <Heading level={3} xstyle={styles.pillarTitle}>{p.title}</Heading>
+                    <Text as="p" color="secondary">{p.text}</Text>
+                  </VStack>
+                </Reveal>
+              ))}
+            </Grid>
+          </VStack>
+        </VStack>
+      </VStack>
 
-      <section id="clients" className="relative px-6 sm:px-10 pb-24 sm:pb-36">
-        <div className="mx-auto max-w-[1200px]">
-          <div className="reveal flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-            <div>
-              <p className="eyebrow mb-4">Working with today</p>
-              <h2 className="section-title-sm">
-                Building alongside <em className="accent-serif">teams like yours.</em>
-              </h2>
-            </div>
-          </div>
+      <VStack as="section" id="clients" align="center" xstyle={[styles.section, styles.sectionTight]}>
+        <VStack gap={8} width="100%" maxWidth={1200}>
+          <Reveal>
+            <VStack gap={4}>
+              <Text type="eyebrow" color="accent">Working with today</Text>
+              <Heading level={2} xstyle={styles.titleSm}>
+                Building alongside <Text type="accent">teams like yours.</Text>
+              </Heading>
+            </VStack>
+          </Reveal>
 
-          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <Grid columns={{minWidth: 160, max: 4}} gap={3}>
             {currentClients.map((c, i) => (
-              <li
-                key={c.name}
-                className="reveal client-card"
-                style={{ transitionDelay: `${(i % 4) * 70}ms` }}
-              >
-                <span className="text-[17px] sm:text-[22px] font-medium text-ink leading-tight">{c.name}</span>
-                {c.note && <span className="mt-2 text-[13px] text-ink-3">{c.note}</span>}
-              </li>
+              <Reveal key={c.name} delay={(i % 4) * 70}>
+                <Card xstyle={styles.clientCard}>
+                  <VStack justify="between" gap={3} height="100%">
+                    <Text weight="medium" xstyle={styles.clientName}>{c.name}</Text>
+                    {c.note && <Text type="supporting" color="secondary">{c.note}</Text>}
+                  </VStack>
+                </Card>
+              </Reveal>
             ))}
-            <li className="reveal client-card client-card-cta">
-              <a href="#contact" className="flex h-full flex-col justify-between">
-                <span className="text-[17px] sm:text-[22px] font-medium leading-tight">Your business?</span>
-                <span className="mt-2 text-[13px]">Let’s talk →</span>
-              </a>
-            </li>
-          </ul>
+            <Reveal delay={210}>
+              <ClickableCard href="#contact" label="Start a conversation" xstyle={[styles.clientCard, styles.ctaCard]}>
+                <VStack justify="between" gap={3} height="100%">
+                  <Text weight="medium" color="accent" xstyle={styles.clientName}>Your business?</Text>
+                  <Text type="supporting" color="accent">Let’s talk →</Text>
+                </VStack>
+              </ClickableCard>
+            </Reveal>
+          </Grid>
 
-          <div className="reveal mt-24 sm:mt-32">
-            <p className="eyebrow mb-4">Experience behind the work</p>
-            <p className="max-w-[760px] text-[17px] sm:text-[19px] leading-relaxed text-ink-2">{priorExperience.intro}</p>
-          </div>
-        </div>
+          <Reveal>
+            <VStack gap={4} xstyle={styles.experience}>
+              <Text type="eyebrow" color="accent">Experience behind the work</Text>
+              <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{priorExperience.intro}</Text>
+            </VStack>
+          </Reveal>
+        </VStack>
 
-        <div className="reveal logo-marquee mt-10" aria-label="Organizations our founder worked with in prior roles">
-          <div className="logo-track">
+        <HStack width="100%" xstyle={styles.marquee} aria-label="Organizations our founder worked with in prior roles">
+          <HStack align="center" xstyle={styles.track}>
             {[...logos, ...logos].map((l, i) => (
               <img
                 key={`${l.name}-${i}`}
@@ -76,16 +100,88 @@ export default function Credibility() {
                 alt={i < logos.length ? l.name : ''}
                 aria-hidden={i >= logos.length}
                 loading="lazy"
-                className="logo-img"
+                {...stylex.props(styles.logo)}
               />
             ))}
-          </div>
-        </div>
+          </HStack>
+        </HStack>
 
-        <p className="mx-auto max-w-[1200px] mt-8 text-[12px] leading-relaxed text-ink-3">
-          {priorExperience.disclaimer}
-        </p>
-      </section>
+        <VStack width="100%" maxWidth={1200}>
+          <Text type="supporting" color="secondary" xstyle={styles.disclaimer}>{priorExperience.disclaimer}</Text>
+        </VStack>
+      </VStack>
     </>
   );
 }
+
+const marquee = stylex.keyframes({to: {transform: 'translateX(-50%)'}});
+
+const styles = stylex.create({
+  section: {
+    paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
+    paddingBlock: {default: 96, [SM]: 144},
+  },
+  sectionTight: {paddingTop: 0},
+  title: {
+    fontSize: 'clamp(38px, 5.6vw, 80px)',
+    lineHeight: 1,
+    letterSpacing: '-0.035em',
+  },
+  titleSm: {
+    maxWidth: 820,
+    fontSize: 'clamp(28px, 3.6vw, 48px)',
+    lineHeight: 1.05,
+    letterSpacing: '-0.03em',
+  },
+  lede: {maxWidth: 760, lineHeight: 1.6},
+  pillar: {
+    paddingBlock: 'var(--spacing-8)',
+    paddingInline: {default: 0, [SM]: 'var(--spacing-8)'},
+  },
+  pillarRule: {
+    borderTopWidth: {default: 1, [LG]: 0},
+    borderInlineStartWidth: {default: 0, [LG]: 1},
+    borderStyle: 'solid',
+    borderColor: 'var(--color-border)',
+  },
+  pillarTitle: {fontSize: 26},
+  clientCard: {
+    minHeight: {default: 112, [SM]: 160},
+    height: '100%',
+    backgroundColor: 'color-mix(in srgb, var(--color-text-primary) 2.5%, transparent)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'var(--color-border)',
+  },
+  ctaCard: {
+    backgroundColor: 'color-mix(in srgb, var(--color-accent) 7%, transparent)',
+    borderColor: 'color-mix(in srgb, var(--color-accent) 35%, transparent)',
+  },
+  clientName: {fontSize: {default: 17, [SM]: 22}, lineHeight: 1.2},
+  experience: {marginTop: {default: 'var(--spacing-10)', [SM]: 'var(--spacing-12)'}},
+  marquee: {
+    overflow: 'hidden',
+    marginTop: 'var(--spacing-10)',
+    maskImage: 'linear-gradient(90deg, transparent, black 10%, black 90%, transparent)',
+  },
+  track: {
+    gap: 'clamp(48px, 7vw, 96px)',
+    paddingRight: 'clamp(48px, 7vw, 96px)',
+    width: 'max-content',
+    flexShrink: 0,
+    animationName: marquee,
+    animationDuration: '55s',
+    animationTimingFunction: 'linear',
+    animationIterationCount: 'infinite',
+    animationPlayState: {default: 'running', ':hover': 'paused'},
+  },
+  logo: {
+    height: 'clamp(28px, 3.4vw, 42px)',
+    width: 'auto',
+    maxWidth: 170,
+    objectFit: 'contain',
+    filter: 'brightness(0) invert(1)',
+    opacity: 0.55,
+  },
+  disclaimer: {marginTop: 'var(--spacing-8)'},
+});

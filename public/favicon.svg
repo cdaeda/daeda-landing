@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- Favicon - simplified mark -->
-  <rect width="32" height="32" rx="6" fill="#0B0F1C"/>
-  <g transform="translate(8, 8)">
-    <path d="M8 1L15 5.5V14.5L8 19L1 14.5V5.5L8 1Z" 
-          stroke="#F6B047" 
-          stroke-width="2" 
-          fill="none"/>
-    <circle cx="8" cy="10" r="2.5" fill="#F6B047"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0B0A09"/><g transform="translate(32 32) scale(0.8) translate(-32 -32)"><path d="M45.32 19.14 A20 20 0 0 0 30 12 H14 V52 H30 A20 20 0 0 0 50 32 H32" fill="none" stroke="#E0AC62" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

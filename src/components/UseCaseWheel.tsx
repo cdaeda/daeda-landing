@@ -1,11 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from 'lucide-react';
-import type { UseCase } from '../content';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import * as stylex from '@stylexjs/stylex';
+import {ChevronLeft, ChevronRight} from 'lucide-react';
+import {HStack} from '@astryxdesign/core/HStack';
+import {VStack} from '@astryxdesign/core/VStack';
+import {Text} from '@astryxdesign/core/Text';
+import {Icon} from '@astryxdesign/core/Icon';
+import {IconButton} from '@astryxdesign/core/IconButton';
+import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
+import type {UseCase} from '../content';
 
 interface Props {
   items: UseCase[];
   onChange: (index: number) => void;
-  /** Called when the visitor picks the centered item (tap / Enter). */
+  /** Called when the visitor taps the centred item or presses Enter. */
   onPick?: (index: number) => void;
 }
 
@@ -28,15 +35,15 @@ function useMedia(query: string) {
 const AUTOPLAY_MS = 3200;
 const IDLE_AFTER_INTERACTION_MS = 9000;
 
-export default function UseCaseWheel({ items, onChange, onPick }: Props) {
+export default function UseCaseWheel({items, onChange, onPick}: Props) {
   const vertical = useMedia(VERTICAL_QUERY);
   const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
   const n = items.length;
 
-  // Geometry: degrees between neighbours, cylinder radius, px dragged per item.
+  // Degrees between neighbours, cylinder radius, px dragged per item.
   const geo = vertical
-    ? { step: 19, radius: 170, span: 56, reach: 5 }
-    : { step: 21, radius: 560, span: 190, reach: 5 };
+    ? {step: 19, radius: 170, span: 56, reach: 5}
+    : {step: 21, radius: 560, span: 190, reach: 5};
 
   const [pos, setPos] = useState(0);
   const posRef = useRef(0);
@@ -45,7 +52,6 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const lastInteraction = useRef(0);
   const visibleRef = useRef(true);
-
   const drag = useRef<{
     id: number; start: number; startPos: number; moved: boolean;
     k: number | null; lastT: number; lastP: number; v: number;
@@ -80,7 +86,6 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
     animate();
   }, [animate]);
 
-  // Report the centred item.
   const selected = mod(Math.round(pos), n);
   const reported = useRef(-1);
   useEffect(() => {
@@ -90,7 +95,7 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
     }
   }, [selected, onChange]);
 
-  // Autoplay while visible, idle and motion is allowed.
+  // Autoplay while visible and idle, unless the visitor prefers reduced motion.
   useEffect(() => {
     if (reducedMotion) return;
     const id = window.setInterval(() => {
@@ -104,13 +109,12 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
   useEffect(() => {
     const el = surfaceRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => { visibleRef.current = e.isIntersecting; }, { threshold: 0.4 });
+    const io = new IntersectionObserver(([e]) => { visibleRef.current = e.isIntersecting; }, {threshold: 0.4});
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Trackpad horizontal swipe (desktop) or any wheel on the vertical wheel's own axis
-  // is NOT captured: vertical page scroll must keep working. Only sideways deltas spin it.
+  // Sideways trackpad swipes spin the desktop wheel; vertical scrolling stays with the page.
   useEffect(() => {
     const el = surfaceRef.current;
     if (!el || vertical) return;
@@ -132,7 +136,7 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
         animate();
       }, 90);
     };
-    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('wheel', onWheel, {passive: false});
     return () => { el.removeEventListener('wheel', onWheel); window.clearTimeout(settle); };
   }, [vertical, geo.span, animate]);
 
@@ -183,71 +187,57 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const back = vertical ? 'ArrowUp' : 'ArrowLeft';
-    const fwd = vertical ? 'ArrowDown' : 'ArrowRight';
-    if (e.key === back || e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
-    else if (e.key === fwd || e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(1); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick?.(selected); }
   };
 
-  // Items around the centre.
   const base = Math.round(pos);
   const cards = [];
   for (let k = -geo.reach; k <= geo.reach; k++) {
     const idx = mod(base + k, n);
-    const d = base + k - pos; // signed distance from centre, in items
+    const d = base + k - pos;
     const angle = d * geo.step;
     const abs = Math.abs(d);
     if (Math.abs(angle) > 96) continue;
-    const focus = Math.max(0, 1 - abs); // 1 when centred
+    const focus = Math.max(0, 1 - abs);
     const opacity = Math.max(0, 1 - abs / (geo.reach + 0.3)) ** 1.15;
     const transform = vertical
       ? `translate(-50%, -50%) translateZ(${-geo.radius}px) rotateX(${-angle}deg) translateZ(${geo.radius}px)`
       : `translate(-50%, -50%) translateZ(${-geo.radius}px) rotateY(${angle}deg) translateZ(${geo.radius}px)`;
     const item = items[idx];
-    const Icon = item.icon;
+    const isFocus = abs < 0.5;
+    const icon = (
+      <Icon icon={item.icon} size={vertical ? 'md' : 'lg'} color={isFocus ? 'accent' : 'secondary'} />
+    );
     cards.push(
-      <div
+      <VStack
         key={base + k}
         data-k={k}
-        className="wheel-card absolute left-1/2 top-1/2 select-none cursor-pointer"
-        style={{ transform, opacity, zIndex: 100 - Math.round(abs * 10), ['--focus' as string]: focus }}
-        aria-hidden={k !== 0}
+        aria-hidden
+        xstyle={[styles.card, styles.place(transform, opacity, 100 - Math.round(abs * 10), focus)]}
       >
         {vertical ? (
-          <div className="wheel-card-inner flex items-center justify-between gap-4 w-[min(84vw,380px)] h-[52px] pl-5 pr-2.5 rounded-2xl">
-            <span className="wheel-label text-[17px] font-medium leading-tight truncate">{item.label}</span>
-            <span className="wheel-icon shrink-0 grid place-items-center w-9 h-9 rounded-xl">
-              <Icon size={19} strokeWidth={1.6} />
-            </span>
-          </div>
+          <HStack align="center" justify="between" gap={4} xstyle={[styles.face, styles.faceRow]}>
+            <Text weight="medium" size="lg" color={isFocus ? 'primary' : 'secondary'} maxLines={1}>{item.label}</Text>
+            <HStack align="center" justify="center" xstyle={[styles.iconTile, styles.iconTileSm]}>{icon}</HStack>
+          </HStack>
         ) : (
-          <div className="wheel-card-inner flex flex-col items-center justify-center gap-5 w-[176px] h-[208px] px-4 rounded-3xl text-center">
-            <span className="wheel-icon grid place-items-center w-[72px] h-[72px] rounded-2xl">
-              <Icon size={34} strokeWidth={1.4} />
-            </span>
-            <span className="wheel-label text-[16px] font-medium leading-snug">{item.label}</span>
-          </div>
+          <VStack align="center" justify="center" gap={5} xstyle={[styles.face, styles.faceTall]}>
+            <HStack align="center" justify="center" xstyle={[styles.iconTile, styles.iconTileLg]}>{icon}</HStack>
+            <Text weight="medium" justify="center" color={isFocus ? 'primary' : 'secondary'}>{item.label}</Text>
+          </VStack>
         )}
-      </div>,
+      </VStack>,
     );
   }
 
-  const Prev = vertical ? ChevronUp : ChevronLeft;
-  const Next = vertical ? ChevronDown : ChevronRight;
-
   return (
-    <div className={`relative w-full ${vertical ? 'h-full flex flex-col items-center' : 'flex items-center justify-center gap-2'}`}>
-      <button
-        type="button"
-        onClick={() => go(-1)}
-        aria-label="Previous"
-        className={`wheel-nav ${vertical ? 'hidden' : 'hidden sm:grid'}`}
-      >
-        <Prev size={20} />
-      </button>
-
-      <div
+    <HStack align="center" justify="center" gap={2} width="100%" height={vertical ? '100%' : undefined}>
+      {!vertical && (
+        <IconButton label="Previous" variant="ghost" icon={<Icon icon={ChevronLeft} />} onClick={() => go(-1)} xstyle={styles.navBtn} />
+      )}
+      <VStack
         ref={surfaceRef}
         role="listbox"
         aria-label="What can AI do for your business? Use arrow keys to browse."
@@ -258,23 +248,88 @@ export default function UseCaseWheel({ items, onChange, onPick }: Props) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className={`wheel-surface relative outline-none ${vertical ? 'w-full flex-1 min-h-[230px]' : 'w-full max-w-[1100px] h-[250px]'}`}
-        style={{ perspective: vertical ? '900px' : '1500px', touchAction: vertical ? 'none' : 'pan-y' }}
+        xstyle={[styles.surface, vertical && styles.surfaceV, !vertical && styles.surfaceH]}
       >
-        <span id={`usecase-${selected}`} role="option" aria-selected="true" className="sr-only">
-          {items[selected].label}
-        </span>
+        <VisuallyHidden>
+          <Text id={`usecase-${selected}`} role="option" aria-selected="true">{items[selected].label}</Text>
+        </VisuallyHidden>
         {cards}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => go(1)}
-        aria-label="Next"
-        className={`wheel-nav ${vertical ? 'hidden' : 'hidden sm:grid'}`}
-      >
-        <Next size={20} />
-      </button>
-    </div>
+      </VStack>
+      {!vertical && (
+        <IconButton label="Next" variant="ghost" icon={<Icon icon={ChevronRight} />} onClick={() => go(1)} xstyle={styles.navBtn} />
+      )}
+    </HStack>
   );
 }
+
+const styles = stylex.create({
+  surface: {
+    position: 'relative',
+    width: '100%',
+    outline: 'none',
+    userSelect: 'none',
+    cursor: {default: 'grab', ':active': 'grabbing'},
+  },
+  surfaceH: {
+    maxWidth: 1100,
+    height: 250,
+    touchAction: 'pan-y',
+    perspective: 1500,
+    maskImage: 'linear-gradient(90deg, transparent, black 14%, black 86%, transparent)',
+  },
+  surfaceV: {
+    height: '100%',
+    minHeight: 230,
+    touchAction: 'none',
+    perspective: 900,
+    maskImage: 'linear-gradient(180deg, transparent, black 18%, black 82%, transparent)',
+  },
+  card: {
+    position: 'absolute',
+    left: '50%',
+    top: '50%',
+    backfaceVisibility: 'hidden',
+    willChange: 'transform, opacity',
+    cursor: 'pointer',
+  },
+  place: (transform: string, opacity: number, zIndex: number, focus: number) => ({
+    transform,
+    opacity,
+    zIndex,
+    '--focus': focus,
+  }),
+  face: {
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'var(--color-border)',
+    backgroundImage:
+      'linear-gradient(180deg, color-mix(in srgb, var(--color-text-primary) calc(5% + 4% * var(--focus)), transparent), color-mix(in srgb, var(--color-text-primary) 1.5%, transparent))',
+    boxShadow:
+      'inset 0 0 0 1px color-mix(in srgb, var(--color-accent) calc(75% * var(--focus)), transparent), 0 20px 60px -20px color-mix(in srgb, var(--color-accent) calc(55% * var(--focus)), transparent), var(--shadow-med)',
+    backdropFilter: 'blur(8px)',
+  },
+  faceTall: {
+    width: 176,
+    height: 208,
+    paddingInline: 'var(--spacing-4)',
+    borderRadius: 'var(--radius-container)',
+  },
+  faceRow: {
+    width: 'min(84vw, 380px)',
+    height: 52,
+    paddingInlineStart: 'var(--spacing-5)',
+    paddingInlineEnd: 'var(--spacing-2)',
+    borderRadius: 'var(--radius-container)',
+  },
+  iconTile: {
+    borderRadius: 'var(--radius-container)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'color-mix(in srgb, var(--color-accent) calc(10% + 30% * var(--focus)), transparent)',
+    backgroundColor: 'color-mix(in srgb, var(--color-accent) calc(4% + 12% * var(--focus)), transparent)',
+    flexShrink: 0,
+  },
+  iconTileLg: {width: 72, height: 72},
+  iconTileSm: {width: 36, height: 36},
+  navBtn: {flexShrink: 0, display: {default: 'none', '@media (min-width: 640px)': 'inline-flex'}},
+});

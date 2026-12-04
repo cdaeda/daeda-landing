@@ -1,56 +1,139 @@
-import { useCallback, useState } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import {useCallback, useState} from 'react';
+import * as stylex from '@stylexjs/stylex';
+import {ArrowRight, ChevronDown} from 'lucide-react';
+import {VStack} from '@astryxdesign/core/VStack';
+import {Heading} from '@astryxdesign/core/Heading';
+import {Text} from '@astryxdesign/core/Text';
+import {Button} from '@astryxdesign/core/Button';
+import {IconButton} from '@astryxdesign/core/IconButton';
+import {Icon} from '@astryxdesign/core/Icon';
 import UseCaseWheel from '../components/UseCaseWheel';
-import { useCases, site } from '../content';
+import {useCases, site} from '../content';
 
 interface Props {
   onTalk: (useCase: string) => void;
 }
 
-export default function Hero({ onTalk }: Props) {
+const SM = '@media (min-width: 640px)';
+const VERTICAL = '@media (orientation: portrait) and (max-width: 900px)';
+
+export default function Hero({onTalk}: Props) {
   const [index, setIndex] = useState(0);
   const onChange = useCallback((i: number) => setIndex(i), []);
   const item = useCases[index];
 
   return (
-    <section
-      id="top"
-      className="relative flex flex-col h-[100svh] min-h-[600px] pt-[68px] sm:pt-[76px] pb-3 sm:pb-6 overflow-hidden"
-    >
-      <div className="hero-glow" aria-hidden />
+    <VStack as="section" id="top" align="center" xstyle={styles.hero}>
+      <VStack align="center" gap={3} xstyle={styles.top}>
+        <Text type="eyebrow" color="accent" justify="center">{site.tagline}</Text>
+        <Heading level={1} justify="center" xstyle={styles.headline}>
+          <Text type="inherit" xstyle={styles.lead}>10x your</Text>{' '}
+          <Text key={item.word} type="accent" xstyle={styles.word}>{item.word}</Text>
+        </Heading>
+      </VStack>
 
-      <div className="relative z-10 text-center px-5 mt-[1.5vh] sm:mt-[5vh]">
-        <p className="eyebrow mb-3 sm:mb-6">{site.tagline}</p>
-        <h1 className="headline" aria-live="polite">
-          <span className="block sm:inline">10x your</span>{' '}
-          <span className="headline-word-slot">
-            <span key={item.word} className="headline-word">{item.word}</span>
-          </span>
-        </h1>
-      </div>
-
-      <div className="relative z-10 flex-1 flex items-center justify-center min-h-0 my-1 sm:my-6 px-2 sm:px-6">
+      <VStack align="center" justify="center" width="100%" xstyle={styles.wheel}>
         <UseCaseWheel items={useCases} onChange={onChange} onPick={(i) => onTalk(useCases[i].label)} />
-      </div>
+      </VStack>
 
-      <div className="relative z-10 px-6 text-center">
-        <p key={item.label} className="pitch mx-auto max-w-[560px] text-[15px] sm:text-[18px] leading-snug sm:leading-relaxed text-ink-2 min-h-[2.6em] sm:min-h-[3.2em]">
+      <VStack align="center" gap={4} paddingInline={6}>
+        <Text key={item.label} as="p" color="secondary" justify="center" textWrap="balance" xstyle={styles.pitch}>
           {item.pitch}
-        </p>
-        <button
-          type="button"
+        </Text>
+        <Button
+          variant="primary"
+          size="lg"
+          label={`Talk to us about ${item.label.toLowerCase()}`}
+          endContent={<Icon icon={ArrowRight} />}
           onClick={() => onTalk(item.label)}
-          className="btn-primary mt-4 sm:mt-5"
         >
-          <span className="only-horizontal">Talk to us about {item.label.toLowerCase()}</span>
-          <span className="only-vertical">Let’s talk about this</span>
-          <ArrowRight size={18} />
-        </button>
-      </div>
+          <Text type="inherit" xstyle={styles.ctaLong}>Talk to us about {item.label.toLowerCase()}</Text>
+          <Text type="inherit" xstyle={styles.ctaShort}>Let’s talk about this</Text>
+        </Button>
+      </VStack>
 
-      <a href="#who" className="scroll-cue relative z-10 mx-auto mt-3 sm:mt-6" aria-label="Scroll to learn more">
-        <ChevronDown size={22} />
-      </a>
-    </section>
+      <IconButton
+        href="#who"
+        label="Scroll to learn more"
+        variant="ghost"
+        icon={<Icon icon={ChevronDown} color="secondary" />}
+        xstyle={styles.cue}
+      />
+    </VStack>
   );
 }
+
+const wordIn = stylex.keyframes({
+  from: {opacity: 0, transform: 'translateY(0.35em) rotateX(-50deg)', filter: 'blur(10px)'},
+  to: {opacity: 1, transform: 'none', filter: 'blur(0)'},
+});
+const fadeUp = stylex.keyframes({
+  from: {opacity: 0, transform: 'translateY(6px)'},
+  to: {opacity: 1, transform: 'none'},
+});
+const bob = stylex.keyframes({
+  '0%, 100%': {transform: 'translateY(0)'},
+  '50%': {transform: 'translateY(5px)'},
+});
+
+const styles = stylex.create({
+  hero: {
+    position: 'relative',
+    height: '100svh',
+    minHeight: 600,
+    paddingTop: {default: 68, [SM]: 76},
+    paddingBottom: {default: 'var(--spacing-3)', [SM]: 'var(--spacing-6)'},
+    overflow: 'hidden',
+    backgroundImage:
+      'radial-gradient(60% 45% at 50% 58%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%)',
+  },
+  top: {
+    paddingInline: 'var(--spacing-5)',
+    marginTop: {default: '1.5vh', [SM]: '5vh'},
+  },
+  headline: {
+    fontSize: 'clamp(44px, 8.2vw, 128px)',
+    lineHeight: 0.95,
+    letterSpacing: '-0.035em',
+    fontWeight: 'var(--font-weight-medium)',
+  },
+  lead: {display: {default: 'block', [SM]: 'inline'}},
+  word: {
+    display: 'inline-block',
+    fontSize: '1em',
+    paddingRight: '0.06em',
+    paddingBottom: '0.08em',
+    backgroundImage: 'linear-gradient(100deg, #F4D29B 0%, var(--color-accent) 45%, #B97A2E 100%)',
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    color: 'transparent',
+    animationName: wordIn,
+    animationDuration: '620ms',
+    animationTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+    animationFillMode: 'both',
+  },
+  wheel: {
+    flexGrow: 1,
+    minHeight: 0,
+    marginBlock: {default: 'var(--spacing-1)', [SM]: 'var(--spacing-6)'},
+    paddingInline: {default: 'var(--spacing-2)', [SM]: 'var(--spacing-6)'},
+  },
+  pitch: {
+    maxWidth: 560,
+    fontSize: {default: 16, [SM]: 19},
+    lineHeight: 1.45,
+    minHeight: '2.6em',
+    animationName: fadeUp,
+    animationDuration: '500ms',
+    animationFillMode: 'both',
+  },
+  ctaLong: {display: {default: 'inline', [VERTICAL]: 'none'}},
+  ctaShort: {display: {default: 'none', [VERTICAL]: 'inline'}},
+  cue: {
+    marginTop: {default: 'var(--spacing-3)', [SM]: 'var(--spacing-6)'},
+    animationName: bob,
+    animationDuration: '2.4s',
+    animationIterationCount: 'infinite',
+    animationTimingFunction: 'ease-in-out',
+  },
+});

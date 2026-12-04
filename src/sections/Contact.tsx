@@ -1,6 +1,23 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, Check, Mail, MapPin } from 'lucide-react';
-import { contact, site } from '../content';
+import {useEffect, useState} from 'react';
+import * as stylex from '@stylexjs/stylex';
+import {ArrowRight, Check, Mail, MapPin} from 'lucide-react';
+import {VStack} from '@astryxdesign/core/VStack';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Grid} from '@astryxdesign/core/Grid';
+import {Heading} from '@astryxdesign/core/Heading';
+import {Text} from '@astryxdesign/core/Text';
+import {Link} from '@astryxdesign/core/Link';
+import {Card} from '@astryxdesign/core/Card';
+import {Icon} from '@astryxdesign/core/Icon';
+import {Button} from '@astryxdesign/core/Button';
+import {TextInput} from '@astryxdesign/core/TextInput';
+import {TextArea} from '@astryxdesign/core/TextArea';
+import {Selector} from '@astryxdesign/core/Selector';
+import {ToggleButton} from '@astryxdesign/core/ToggleButton';
+import {FieldLabel} from '@astryxdesign/core/Field';
+import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
+import {contact, site} from '../content';
+import {Reveal} from '../components/Reveal';
 
 interface Props {
   /** A use case picked on the hero wheel; added to the interests. */
@@ -9,11 +26,13 @@ interface Props {
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-export default function Contact({ preselect }: Props) {
+const SM = '@media (min-width: 640px)';
+
+export default function Contact({preselect}: Props) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
-  const [size, setSize] = useState('');
+  const [size, setSize] = useState<string | null>(null);
   const [interests, setInterests] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState(''); // honeypot
@@ -27,21 +46,19 @@ export default function Contact({ preselect }: Props) {
     if (preselect) setInterests((cur) => (cur.includes(preselect) ? cur : [preselect, ...cur]));
   }, [preselect]);
 
-  const toggle = (v: string) =>
-    setInterests((cur) => (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]));
+  const toggle = (v: string, on: boolean) =>
+    setInterests((cur) => (on ? [...cur.filter((x) => x !== v), v] : cur.filter((x) => x !== v)));
 
-  const summary = () =>
-    [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      company && `Company: ${company}`,
-      size && `Team size: ${size}`,
-      interests.length > 0 && `Interested in: ${interests.join(', ')}`,
-      '',
-      message,
-    ].filter((l) => l !== false && l !== '').join('\n');
-
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(`Daeda Group inquiry from ${name || 'website'}`)}&body=${encodeURIComponent(summary())}`;
+  const summary = [
+    `Name: ${name}`,
+    `Email: ${email}`,
+    company && `Company: ${company}`,
+    size && `Team size: ${size}`,
+    interests.length > 0 && `Interested in: ${interests.join(', ')}`,
+    '',
+    message,
+  ].filter((l) => l !== false && l !== null && l !== '').join('\n');
+  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(`Daeda Group inquiry from ${name || 'website'}`)}&body=${encodeURIComponent(summary)}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,8 +66,8 @@ export default function Contact({ preselect }: Props) {
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, company, size, interests, message, website }),
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, email, company, size: size ?? '', interests, message, website}),
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus('sent');
@@ -60,118 +77,125 @@ export default function Contact({ preselect }: Props) {
   };
 
   return (
-    <section id="contact" className="relative px-6 sm:px-10 py-24 sm:py-36 border-t border-white/10">
-      <div className="contact-glow" aria-hidden />
-      <div className="relative mx-auto max-w-[1200px] grid lg:grid-cols-[1fr_1.15fr] gap-14 lg:gap-24">
-        <div className="reveal">
-          <p className="eyebrow mb-6">Contact</p>
-          <h2 className="section-title">{contact.headline}</h2>
-          <p className="mt-6 max-w-[440px] text-[17px] sm:text-[19px] leading-relaxed text-ink-2">{contact.body}</p>
-          <div className="mt-10 space-y-3 text-ink-2">
-            <a href={`mailto:${site.email}`} className="flex items-center gap-3 hover:text-gold transition-colors">
-              <Mail size={18} strokeWidth={1.6} /> {site.email}
-            </a>
-            <p className="flex items-center gap-3"><MapPin size={18} strokeWidth={1.6} /> {site.location}</p>
-          </div>
-          {/* Parking lot: an AI concierge chat goes here later. */}
-        </div>
+    <VStack as="section" id="contact" align="center" xstyle={styles.section}>
+      <Grid columns={{minWidth: 340, max: 2}} gap={10} width="100%" maxWidth={1200}>
+        <Reveal>
+          <VStack gap={6}>
+            <Text type="eyebrow" color="accent">Contact</Text>
+            <Heading level={2} xstyle={styles.title}>{contact.headline}</Heading>
+            <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{contact.body}</Text>
+            <VStack gap={3} xstyle={styles.details}>
+              <HStack gap={3} align="center">
+                <Icon icon={Mail} color="secondary" />
+                <Link href={`mailto:${site.email}`} color="secondary">{site.email}</Link>
+              </HStack>
+              <HStack gap={3} align="center">
+                <Icon icon={MapPin} color="secondary" />
+                <Text color="secondary">{site.location}</Text>
+              </HStack>
+            </VStack>
+            {/* Parking lot: an AI concierge chat goes here later. */}
+          </VStack>
+        </Reveal>
 
-        <div className="reveal">
-          {status === 'sent' ? (
-            <div className="form-card flex flex-col items-start gap-4">
-              <span className="grid place-items-center w-12 h-12 rounded-full bg-gold text-[#14110d]"><Check size={22} /></span>
-              <h3 className="text-[28px] font-medium">Thanks, {name.split(' ')[0] || 'friend'}.</h3>
-              <p className="text-ink-2 leading-relaxed">We’ve got your note and will be in touch shortly.</p>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="form-card space-y-6">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Your name" required value={name} onChange={setName} autoComplete="name" />
-                <Field label="Email" type="email" required value={email} onChange={setEmail} autoComplete="email" />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Company (optional)" value={company} onChange={setCompany} autoComplete="organization" />
-                <label className="block">
-                  <span className="field-label">Team size</span>
-                  <select value={size} onChange={(e) => setSize(e.target.value)} className="field-input">
-                    <option value="">Select…</option>
-                    {contact.sizes.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </label>
-              </div>
+        <Reveal>
+          <Card padding={8} xstyle={styles.formCard}>
+            {status === 'sent' ? (
+              <VStack gap={4} align="start">
+                <HStack align="center" justify="center" xstyle={styles.done}>
+                  <Icon icon={Check} />
+                </HStack>
+                <Heading level={3}>Thanks, {name.split(' ')[0] || 'friend'}.</Heading>
+                <Text color="secondary">We’ve got your note and will be in touch shortly.</Text>
+              </VStack>
+            ) : (
+              <VStack as="form" gap={6} onSubmit={submit}>
+                <Grid columns={{minWidth: 220, max: 2}} gap={4}>
+                  <TextInput label="Your name" value={name} onChange={setName} isRequired autoComplete="name" size="lg" />
+                  <TextInput label="Email" type="email" value={email} onChange={setEmail} isRequired autoComplete="email" size="lg" />
+                  <TextInput label="Company (optional)" value={company} onChange={setCompany} autoComplete="organization" size="lg" />
+                  <Selector label="Team size" options={[...contact.sizes]} value={size ?? undefined} onChange={setSize} size="lg" />
+                </Grid>
 
-              <fieldset>
-                <legend className="field-label">How can we help?</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {chips.map((c) => {
-                    const on = interests.includes(c);
-                    return (
-                      <button
-                        type="button"
+                <VStack gap={2} role="group" aria-labelledby="help-label">
+                  <FieldLabel label="How can we help?" inputID="help" labelID="help-label" isGroupLabel />
+                  <HStack gap={2} wrap="wrap">
+                    {chips.map((c) => (
+                      <ToggleButton
                         key={c}
-                        onClick={() => toggle(c)}
-                        aria-pressed={on}
-                        className={`chip ${on ? 'chip-on' : ''}`}
-                      >
-                        {on && <Check size={14} />} {c}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
+                        label={c}
+                        size="sm"
+                        isPressed={interests.includes(c)}
+                        onPressedChange={(on) => toggle(c, on)}
+                        icon={interests.includes(c) ? <Icon icon={Check} size="sm" /> : undefined}
+                      />
+                    ))}
+                  </HStack>
+                </VStack>
 
-              <label className="block">
-                <span className="field-label">Tell us a little about your business and goals</span>
-                <textarea
+                <TextArea
+                  label="Tell us a little about your business and goals"
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={setMessage}
                   rows={4}
-                  required
-                  className="field-input resize-y min-h-[120px]"
+                  isRequired
                   placeholder="Where does your time go? What would you do with 10x more capacity?"
                 />
-              </label>
 
-              <input
-                type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden
-                value={website} onChange={(e) => setWebsite(e.target.value)}
-                className="absolute -left-[9999px] h-0 w-0 opacity-0"
-              />
+                <VisuallyHidden>
+                  <TextInput label="Website" value={website} onChange={setWebsite} tabIndex={-1} autoComplete="off" />
+                </VisuallyHidden>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <button type="submit" disabled={status === 'sending'} className="btn-primary justify-center">
-                  {status === 'sending' ? 'Sending…' : 'Send'} <ArrowRight size={18} />
-                </button>
-                {status === 'error' && (
-                  <p className="text-[14px] text-ink-2">
-                    That didn’t go through.{' '}
-                    <a href={mailto} className="text-gold underline underline-offset-4">Send it by email instead</a>.
-                  </p>
-                )}
-              </div>
-            </form>
-          )}
-        </div>
-      </div>
-    </section>
+                <HStack gap={4} align="center" wrap="wrap">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    label="Send"
+                    isLoading={status === 'sending'}
+                    endContent={<Icon icon={ArrowRight} />}
+                  />
+                  {status === 'error' && (
+                    <Text color="secondary">
+                      That didn’t go through. <Link href={mailto}>Send it by email instead</Link>.
+                    </Text>
+                  )}
+                </HStack>
+              </VStack>
+            )}
+          </Card>
+        </Reveal>
+      </Grid>
+    </VStack>
   );
 }
 
-function Field(props: {
-  label: string; value: string; onChange: (v: string) => void;
-  type?: string; required?: boolean; autoComplete?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="field-label">{props.label}</span>
-      <input
-        type={props.type ?? 'text'}
-        required={props.required}
-        autoComplete={props.autoComplete}
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value)}
-        className="field-input"
-      />
-    </label>
-  );
-}
+const styles = stylex.create({
+  section: {
+    position: 'relative',
+    paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
+    paddingBlock: {default: 96, [SM]: 144},
+    borderTopWidth: 1,
+    borderTopStyle: 'solid',
+    borderTopColor: 'var(--color-border)',
+    backgroundImage:
+      'radial-gradient(50% 50% at 80% 40%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 70%)',
+  },
+  title: {fontSize: 'clamp(38px, 5.6vw, 80px)', lineHeight: 1, letterSpacing: '-0.035em'},
+  lede: {maxWidth: 440, lineHeight: 1.6},
+  details: {marginTop: 'var(--spacing-4)'},
+  formCard: {
+    backgroundColor: 'color-mix(in srgb, var(--color-text-primary) 3%, transparent)',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: 'var(--color-border)',
+    backdropFilter: 'blur(10px)',
+  },
+  done: {
+    width: 48,
+    height: 48,
+    borderRadius: 'var(--radius-full)',
+    backgroundColor: 'var(--color-accent)',
+    color: 'var(--color-on-accent)',
+  },
+});

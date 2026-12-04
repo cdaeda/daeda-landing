@@ -1,39 +1,57 @@
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
+import * as stylex from '@stylexjs/stylex';
+import {TopNav} from '@astryxdesign/core/TopNav';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Link} from '@astryxdesign/core/Link';
+import {Button} from '@astryxdesign/core/Button';
+import {Logo} from '../components/Logo';
 
-const links = [
-  { label: 'Who we are', href: '#who' },
-  { label: 'Clients', href: '#clients' },
-  { label: 'Contact', href: '#contact' },
-];
+const DESKTOP = '@media (min-width: 768px)';
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
     on();
-    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('scroll', on, {passive: true});
     return () => window.removeEventListener('scroll', on);
   }, []);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled ? 'bg-[#0b0a09]/80 backdrop-blur-md border-b border-white/5' : ''
-      }`}
-    >
-      <nav className="mx-auto flex h-[64px] sm:h-[72px] max-w-[1400px] items-center justify-between px-5 sm:px-10">
-        <a href="#top" aria-label="Daeda Group home" className="shrink-0">
-          <img src="/Daeda Group horizontal-transparent.png" alt="Daeda Group" className="h-[22px] sm:h-[26px] w-auto" />
-        </a>
-        <div className="flex items-center gap-6 sm:gap-8">
-          {links.slice(0, 2).map((l) => (
-            <a key={l.href} href={l.href} className="hidden md:inline text-[14px] text-ink-2 hover:text-ink transition-colors">
-              {l.label}
-            </a>
-          ))}
-          <a href="#contact" className="btn-ghost">Start a conversation</a>
-        </div>
-      </nav>
-    </header>
+    <TopNav
+      label="Main"
+      xstyle={[styles.nav, scrolled && styles.scrolled]}
+      heading={
+        <Link href="#top" label="Daeda Group home" color="inherit">
+          <Logo />
+        </Link>
+      }
+      endContent={
+        <HStack gap={6} align="center">
+          <Link href="#who" color="secondary" xstyle={styles.desktopOnly}>Who we are</Link>
+          <Link href="#clients" color="secondary" xstyle={styles.desktopOnly}>Clients</Link>
+          <Button href="#contact" label="Start a conversation" variant="secondary" size="sm" />
+        </HStack>
+      }
+    />
   );
 }
+
+const styles = stylex.create({
+  nav: {
+    position: 'fixed',
+    insetInline: 0,
+    top: 0,
+    zIndex: 50,
+    backgroundColor: 'transparent',
+    borderBottomWidth: 0,
+    paddingInline: {default: 'var(--spacing-4)', [DESKTOP]: 'var(--spacing-8)'},
+    transitionProperty: 'background-color, backdrop-filter',
+    transitionDuration: 'var(--duration-medium)',
+  },
+  scrolled: {
+    backgroundColor: 'color-mix(in srgb, var(--color-background-body) 82%, transparent)',
+    backdropFilter: 'blur(12px)',
+  },
+  desktopOnly: {display: {default: 'none', [DESKTOP]: 'inline'}},
+});
