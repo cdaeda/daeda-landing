@@ -5,6 +5,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        base: "#0b0a09",
+        ink: { DEFAULT: "#f3efe8", 2: "#b9b2a7", 3: "#7d776e" },
+        gold: { DEFAULT: "#e0a95c", deep: "#b97a2e" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -48,6 +51,11 @@ module.exports = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+      },
+      fontFamily: {
+        sans: ['"Inter Tight"', "system-ui", "sans-serif"],
+        serif: ['"Instrument Serif"', "Georgia", "serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       borderRadius: {
         xl: "calc(var(--radius) + 4px)",

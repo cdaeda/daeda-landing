@@ -1,64 +1,44 @@
-import { useEffect } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useLenis } from 'lenis/react';
-import './App.css';
+import { useEffect, useState } from 'react';
+import Nav from './sections/Nav';
+import Hero from './sections/Hero';
+import Credibility from './sections/Credibility';
+import Contact from './sections/Contact';
 
-import Navigation from './sections/Navigation';
-import HeroSection from './sections/HeroSection';
-import CapabilitiesSection from './sections/CapabilitiesSection';
-import CommunitySection from './sections/CommunitySection';
-import ProofSection from './sections/ProofSection';
-import ClientsSection from './sections/ClientsSection';
-import StarField from './components/StarField';
+export default function App() {
+  const [picked, setPicked] = useState<string | null>(null);
 
-gsap.registerPlugin(ScrollTrigger);
-
-function App() {
-  const lenis = useLenis();
-
+  // Fade sections in as they enter the viewport.
   useEffect(() => {
-    if (lenis) {
-      // Connect Lenis to GSAP ScrollTrigger
-      lenis.on('scroll', ScrollTrigger.update);
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }),
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
-      gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-      });
-
-      gsap.ticker.lagSmoothing(0);
-    }
-  }, [lenis]);
+  const talk = (useCase: string) => {
+    setPicked(useCase);
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="relative bg-black min-h-screen overflow-x-hidden">
-      {/* Cosmic background layer */}
-      <div className="fixed inset-0 z-0">
-        <div
-          className="absolute inset-0 opacity-40"
-          style={{
-            backgroundImage: 'url(/nebula.png)',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70" />
-      </div>
-
-      {/* Animated starfield */}
-      <StarField starCount={80} />
-
-      {/* Content */}
-      <Navigation lenis={lenis} />
-      <main className="relative z-10">
-        <HeroSection className="z-10" />
-        <CapabilitiesSection className="z-20" />
-        <CommunitySection className="z-30" />
-        <ProofSection className="z-40" />
-        <ClientsSection className="z-50" />
+    <div className="relative min-h-screen bg-base text-ink overflow-x-clip">
+      <Nav />
+      <main>
+        <Hero onTalk={talk} />
+        <Credibility />
+        <Contact preselect={picked} />
       </main>
+      <footer className="px-6 sm:px-10 py-10 border-t border-white/10">
+        <div className="mx-auto max-w-[1200px] flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between text-[13px] text-ink-3">
+          <img src="/Daeda Group horizontal-transparent.png" alt="Daeda Group" className="h-[18px] w-auto self-start opacity-80" />
+          <p>© {new Date().getFullYear()} Daeda Group · Charlotte, NC</p>
+        </div>
+      </footer>
     </div>
   );
 }
-
-export default App;
