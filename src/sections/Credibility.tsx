@@ -102,15 +102,11 @@ export default function Credibility() {
                 alt={i < logos.length ? l.name : ''}
                 aria-hidden={i >= logos.length}
                 loading="lazy"
-                {...stylex.props(styles.logo)}
+                {...stylex.props(styles.logo, 'scale' in l && l.scale ? styles.logoScale(l.scale) : null)}
               />
             ))}
           </HStack>
         </HStack>
-
-        <VStack width="100%" maxWidth={1200}>
-          <Text type="supporting" color="secondary" xstyle={styles.disclaimer}>{priorExperience.disclaimer}</Text>
-        </VStack>
       </VStack>
     </>
   );
@@ -211,5 +207,5 @@ const styles = stylex.create({
     filter: 'brightness(0) invert(1)',
     opacity: 0.55,
   },
-  disclaimer: {marginTop: 'var(--spacing-5)'},
+  logoScale: (s: number) => ({height: `calc(clamp(28px, 3.4vw, 42px) * ${s})`, maxWidth: 170 * s}),
 });

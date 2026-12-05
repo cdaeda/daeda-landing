@@ -141,21 +141,25 @@ export const currentClients: { name: string; note?: string; url: string; logo: s
 export const priorExperience = {
   intro:
     'Before founding Daeda Group, our founder spent three decades delivering data, analytics and AI work, in roles at other firms, for organizations including:',
-  disclaimer:
-    'Logos reflect engagements by Daeda Group’s founder in previous roles at other companies. They are not Daeda Group clients and do not imply endorsement.',
+  /** `scale` enlarges a logo whose artwork reads small at the shared height. */
   logos: [
     { name: 'Bank of America', src: '/logos/Bank-of-America-Emblem.png' },
-    { name: 'J.P. Morgan', src: '/logos/jp-morgan.png' },
-    { name: 'Charles Schwab', src: '/logos/charles-schwab.png' },
     { name: 'TIAA', src: '/logos/TIAA_logo.png' },
-    { name: 'Blue Cross NC', src: '/logos/BCBS-NC.png' },
+    { name: 'Blue Cross NC', src: '/logos/bcbs-nc.png' },
     { name: 'Johnson & Johnson', src: '/logos/Johnson-Johnson.png' },
     { name: 'Sanofi Genzyme', src: '/logos/sanofi-genzyme.png' },
-    { name: 'Chick-fil-A', src: '/logos/Chick-fil-A-logo.png' },
+    { name: 'Chick-fil-A', src: '/logos/chick-fil-a.png', scale: 1.5 },
     { name: 'Duke Energy', src: '/logos/Duke_Energy.png' },
     { name: 'Confluent', src: '/logos/confluent.png' },
     { name: 'Qlik', src: '/logos/qlik.png' },
     { name: 'Nubank', src: '/logos/Nubank_logo.png' },
+    { name: 'Redpanda', src: '/logos/redpanda.svg' },
+    { name: 'Texas Instruments', src: '/logos/texas-instruments.svg' },
+    { name: 'Stericycle', src: '/logos/stericycle.svg' },
+    { name: 'High Sierra', src: '/logos/high-sierra-logo.png' },
+    { name: 'Shedd Aquarium', src: '/logos/shedd-aquarium.svg' },
+    { name: 'Children’s Healthcare of Atlanta', src: '/logos/choa.png' },
+    { name: 'Dallas Independent School District', src: '/logos/dallas-isd.svg' },
   ],
 };
 
