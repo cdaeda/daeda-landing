@@ -140,7 +140,7 @@ export const currentClients: { name: string; note?: string; url: string; logo: s
  */
 export const priorExperience = {
   intro:
-    'Before founding Daeda Group, our founder spent three decades delivering data, analytics and AI work, in roles at other firms, for organizations including:',
+    'Before founding Daeda Group, our founder spent three decades delivering data, analytics, AI, automation, modernization and digital transformation work, in roles at other firms, for organizations including:',
   /** `scale` enlarges a logo whose artwork reads small at the shared height. */
   logos: [
     { name: 'Bank of America', src: '/logos/Bank-of-America-Emblem.png' },
