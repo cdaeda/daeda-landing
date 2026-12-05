@@ -29,7 +29,10 @@ export default function Credibility() {
               </VStack>
             </Reveal>
             <Reveal>
-              <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{positioning.body}</Text>
+              {/* Sit at the bottom of the row, just above the three pillars. */}
+              <VStack justify="end" height="100%">
+                <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{positioning.body}</Text>
+              </VStack>
             </Reveal>
           </Grid>
 
