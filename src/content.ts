@@ -116,8 +116,6 @@ export const positioning = {
   eyebrow: 'Who we are',
   headline: 'Your micro-fractional Chief AI Officer.',
   headlineAccent: 'Without the CAIO price tag.',
-  body:
-    'Daeda Group gives one-person startups, growing teams and established enterprises the same senior AI leadership large companies hire for. We set the strategy, build the systems and stay on call as you grow, at a fraction of the cost of a full-time executive.',
   pillars: [
     { title: 'Strategy', text: 'Find where AI pays off for your business, and what to skip.' },
     { title: 'Build', text: 'Agents, automations and tools that ship and get used, not slide decks.' },

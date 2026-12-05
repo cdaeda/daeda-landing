@@ -18,23 +18,15 @@ export default function Credibility() {
     <>
       <VStack as="section" id="who" align="center" xstyle={styles.section}>
         <VStack gap={10} width="100%" maxWidth={1200}>
-          <Grid columns={{minWidth: 320, max: 2}} gap={10} align="end">
-            <Reveal>
-              <VStack gap={5}>
-                <Text type="eyebrow" color="accent">{positioning.eyebrow}</Text>
-                <Heading level={2} xstyle={styles.title}>
-                  {positioning.headline}{' '}
-                  <Text type="accent">{positioning.headlineAccent}</Text>
-                </Heading>
-              </VStack>
-            </Reveal>
-            <Reveal>
-              {/* Sit at the bottom of the row, just above the three pillars. */}
-              <VStack justify="end" height="100%">
-                <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{positioning.body}</Text>
-              </VStack>
-            </Reveal>
-          </Grid>
+          <Reveal>
+            <VStack gap={5} xstyle={styles.titleBlock}>
+              <Text type="eyebrow" color="accent">{positioning.eyebrow}</Text>
+              <Heading level={2} xstyle={styles.title}>
+                {positioning.headline}{' '}
+                <Text type="accent">{positioning.headlineAccent}</Text>
+              </Heading>
+            </VStack>
+          </Reveal>
 
           <VStack gap={0}>
             <Divider />
@@ -149,7 +141,9 @@ const styles = stylex.create({
     paddingBlock: {default: 80, [SM]: 112},
   },
   sectionTight: {paddingTop: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-8)'}, paddingBottom: {default: 80, [SM]: 96}},
+  titleBlock: {maxWidth: 1080},
   title: {
+    textWrap: 'balance',
     fontSize: 'clamp(38px, 5.6vw, 80px)',
     lineHeight: 1,
     letterSpacing: '-0.035em',
