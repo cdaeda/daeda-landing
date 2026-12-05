@@ -4,7 +4,7 @@
  * Vercel project env; CONTACT_FROM must be an address on a domain verified in Resend.
  */
 const TO = process.env.CONTACT_TO || 'chris.larsen@daeda.net';
-const FROM = process.env.CONTACT_FROM || 'Daeda Group website <website@daeda.net>';
+const FROM = process.env.CONTACT_FROM || 'Daeda Group website <noreply@updates.courttime.ai>';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);

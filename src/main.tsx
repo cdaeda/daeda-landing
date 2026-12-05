@@ -8,6 +8,22 @@ import './theme/daeda.css';
 import './index.css';
 import App from './App.tsx';
 
+// Visit beacon: logs the hit and alerts on new visitors (api/visit.ts).
+if (import.meta.env.PROD) {
+  fetch('/api/visit', {
+    method: 'POST',
+    keepalive: true,
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      path: location.pathname + location.search,
+      referrer: document.referrer,
+      lang: navigator.language,
+      screen: `${screen.width}x${screen.height}`,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
+  }).catch(() => {});
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Theme theme={daedaTheme} mode="dark">
