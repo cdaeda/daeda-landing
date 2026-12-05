@@ -160,6 +160,7 @@ export const priorExperience = {
     { name: 'Shedd Aquarium', src: '/logos/shedd-aquarium.svg' },
     { name: 'Children’s Healthcare of Atlanta', src: '/logos/choa.png' },
     { name: 'Dallas Independent School District', src: '/logos/dallas-isd.svg' },
+    { name: 'Epic Games', src: '/logos/Epic_Games_logo.png' },
   ],
 };
 
