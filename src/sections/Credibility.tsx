@@ -16,7 +16,7 @@ export default function Credibility() {
   const logos = priorExperience.logos;
   return (
     <>
-      <VStack as="section" id="who" align="center" xstyle={styles.section}>
+      <VStack as="section" id="who" align="center" justify="center" xstyle={[styles.section, styles.fillView]}>
         <VStack gap={10} width="100%" maxWidth={1200}>
           <Reveal>
             <VStack gap={5} xstyle={styles.titleBlock}>
@@ -140,6 +140,10 @@ const styles = stylex.create({
     paddingInline: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-10)'},
     paddingBlock: {default: 80, [SM]: 112},
   },
+  // A "Who we are" jump shows only this section, at any window size: it fills the
+  // view below the fixed nav (84px = scroll-padding-top in index.css), so the next
+  // section always starts past the bottom edge.
+  fillView: {minHeight: 'calc(100svh - 84px)'},
   sectionTight: {paddingTop: {default: 'var(--spacing-6)', [SM]: 'var(--spacing-8)'}, paddingBottom: {default: 80, [SM]: 96}},
   titleBlock: {maxWidth: 1080},
   title: {
