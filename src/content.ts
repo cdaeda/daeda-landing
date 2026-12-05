@@ -25,7 +25,6 @@ export interface UseCase {
 export const site = {
   name: 'Daeda Group',
   email: 'chris.larsen@daeda.net',
-  location: 'Charlotte, NC · Working everywhere',
   tagline: 'Your micro-fractional Chief AI Officer',
 };
 

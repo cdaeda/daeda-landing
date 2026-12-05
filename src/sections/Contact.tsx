@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
-import {ArrowRight, Check, Mail, MapPin} from 'lucide-react';
+import {ArrowRight, Check} from 'lucide-react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Grid} from '@astryxdesign/core/Grid';
@@ -84,16 +84,6 @@ export default function Contact({preselect}: Props) {
             <Text type="eyebrow" color="accent">Contact</Text>
             <Heading level={2} xstyle={styles.title}>{contact.headline}</Heading>
             <Text as="p" type="large" color="secondary" xstyle={styles.lede}>{contact.body}</Text>
-            <VStack gap={3} xstyle={styles.details}>
-              <HStack gap={3} align="center">
-                <Icon icon={Mail} color="secondary" />
-                <Link href={`mailto:${site.email}`} color="secondary">{site.email}</Link>
-              </HStack>
-              <HStack gap={3} align="center">
-                <Icon icon={MapPin} color="secondary" />
-                <Text color="secondary">{site.location}</Text>
-              </HStack>
-            </VStack>
             {/* Parking lot: an AI concierge chat goes here later. */}
           </VStack>
         </Reveal>
@@ -183,7 +173,6 @@ const styles = stylex.create({
   },
   title: {fontSize: 'clamp(38px, 5.6vw, 80px)', lineHeight: 1, letterSpacing: '-0.035em'},
   lede: {maxWidth: 440, lineHeight: 1.6},
-  details: {marginTop: 'var(--spacing-4)'},
   formCard: {
     backgroundColor: 'color-mix(in srgb, var(--color-text-primary) 3%, transparent)',
     borderWidth: 1,
