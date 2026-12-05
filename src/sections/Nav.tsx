@@ -4,9 +4,11 @@ import {TopNav} from '@astryxdesign/core/TopNav';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Link} from '@astryxdesign/core/Link';
 import {Button} from '@astryxdesign/core/Button';
+import {Text} from '@astryxdesign/core/Text';
 import {Logo} from '../components/Logo';
 
 const DESKTOP = '@media (min-width: 768px)';
+const NARROW = '@media (max-width: 399px)';
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -21,16 +23,15 @@ export default function Nav() {
     <TopNav
       label="Main"
       xstyle={[styles.nav, scrolled && styles.scrolled]}
-      heading={
-        <Link href="#top" label="Daeda Group home" color="inherit">
-          <Logo />
-        </Link>
-      }
+      heading={<Logo />}
       endContent={
         <HStack gap={6} align="center">
           <Link href="#who" color="secondary" xstyle={styles.desktopOnly}>Who we are</Link>
           <Link href="#clients" color="secondary" xstyle={styles.desktopOnly}>Clients</Link>
-          <Button href="#contact" label="Start a conversation" variant="secondary" size="sm" />
+          <Button href="#contact" label="Start a conversation" variant="secondary" size="sm">
+            <Text type="inherit" xstyle={styles.ctaLong}>Start a conversation</Text>
+            <Text type="inherit" xstyle={styles.ctaShort}>Let’s talk</Text>
+          </Button>
         </HStack>
       }
     />
@@ -56,4 +57,6 @@ const styles = stylex.create({
     backdropFilter: 'blur(12px)',
   },
   desktopOnly: {display: {default: 'none', [DESKTOP]: 'inline'}},
+  ctaLong: {display: {default: 'inline', [NARROW]: 'none'}},
+  ctaShort: {display: {default: 'none', [NARROW]: 'inline'}},
 });

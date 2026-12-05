@@ -20,12 +20,20 @@ export function Logo({size = 32}: {size?: number}) {
   return (
     <HStack gap={2} align="center">
       <LogoMark size={size} />
-      <Text weight="semibold" size="lg" xstyle={styles.word}>Daeda Group</Text>
+      <Text weight="semibold" xstyle={styles.word}>Daeda Group</Text>
     </HStack>
   );
 }
 
 const styles = stylex.create({
   mark: {flexShrink: 0, display: 'block'},
-  word: {letterSpacing: '-0.02em', whiteSpace: 'nowrap'},
+  // Classical tracked capitals to sit with the serif DG monogram.
+  word: {
+    fontFamily: "'Cinzel', 'Times New Roman', serif",
+    fontSize: {default: 12, '@media (min-width: 640px)': 17},
+    textTransform: 'uppercase',
+    letterSpacing: {default: '0.12em', '@media (min-width: 640px)': '0.18em'},
+    lineHeight: 1,
+    whiteSpace: 'nowrap',
+  },
 });
