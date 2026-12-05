@@ -8,9 +8,11 @@ import Hero from './sections/Hero';
 import Credibility from './sections/Credibility';
 import Contact from './sections/Contact';
 import {Logo} from './components/Logo';
+import {useSectionPaging} from './components/useSectionPaging';
 
 export default function App() {
   const [picked, setPicked] = useState<string | null>(null);
+  useSectionPaging();
 
   const talk = (useCase: string) => {
     setPicked(useCase);

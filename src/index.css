@@ -11,6 +11,14 @@ html {
   scrollbar-width: none;
 }
 html::-webkit-scrollbar { display: none; }
+/* Touch scrolling settles on each section where its nav anchor lands
+   (scroll-padding-top above), and a fling stops at the next one. Wheel, trackpad
+   and keys get the same from useSectionPaging. */
+@media (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+  main > section { scroll-snap-align: start; scroll-snap-stop: always; }
+  footer { scroll-snap-align: end; }
+}
 body { background: var(--color-background-body); overflow-x: clip; }
 ::selection { background: var(--color-accent-muted); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
