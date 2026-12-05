@@ -1,3 +1,4 @@
+import {useEffect, useRef, useState} from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -14,6 +15,16 @@ const LG = '@media (min-width: 1024px)';
 
 export default function Credibility() {
   const logos = priorExperience.logos;
+  // The loop slides the track by half its width, so it must not start until every
+  // logo has its final size; otherwise each late image shifts the loop mid-scroll.
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [logosReady, setLogosReady] = useState(false);
+  useEffect(() => {
+    const imgs = [...(trackRef.current?.querySelectorAll('img') ?? [])];
+    let live = true;
+    Promise.all(imgs.map((img) => img.decode().catch(() => {}))).then(() => live && setLogosReady(true));
+    return () => { live = false; };
+  }, []);
   return (
     <>
       <VStack as="section" id="who" align="center" justify="center" xstyle={[styles.section, styles.fillView]}>
@@ -94,14 +105,14 @@ export default function Credibility() {
         </VStack>
 
         <HStack width="100%" xstyle={styles.marquee} aria-label="Organizations our founder worked with in prior roles">
-          <HStack align="center" xstyle={styles.track}>
+          <HStack ref={trackRef} align="center" xstyle={[styles.track, !logosReady && styles.trackWaiting]}>
             {[...logos, ...logos].map((l, i) => (
               <img
                 key={`${l.name}-${i}`}
                 src={l.src}
                 alt={i < logos.length ? l.name : ''}
                 aria-hidden={i >= logos.length}
-                loading="lazy"
+                decoding="async"
                 {...stylex.props(styles.logo, 'scale' in l && l.scale ? styles.logoScale(l.scale) : null)}
               />
             ))}
@@ -198,7 +209,9 @@ const styles = stylex.create({
     animationTimingFunction: 'linear',
     animationIterationCount: 'infinite',
     animationPlayState: {default: 'running', ':hover': 'paused'},
+    willChange: 'transform',
   },
+  trackWaiting: {animationPlayState: 'paused'},
   logo: {
     height: 'clamp(28px, 3.4vw, 42px)',
     width: 'auto',
