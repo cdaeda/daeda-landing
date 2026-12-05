@@ -18,7 +18,7 @@ export function LogoMark({size = 28}: {size?: number}) {
 
 export function Logo({size = 32}: {size?: number}) {
   return (
-    <HStack gap={2} align="center">
+    <HStack gap={4} align="center">
       <LogoMark size={size} />
       <Text weight="semibold" xstyle={styles.word}>Daeda Group</Text>
     </HStack>
