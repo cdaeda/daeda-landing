@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:path((?:api/)?(?:\\.env|\\.git|\\.aws|\\.ssh|\\.docker|\\.npmrc|\\.vscode|\\.DS_Store|wp-admin|wp-content|wp-includes|phpmyadmin|pma|adminer|actuator|server-status|vendor/phpunit|cgi-bin|config\\.json|credentials|backup|debug|swagger|graphql).*)",
+      "destination": "/api/trap?p=/:path"
+    },
+    {
+      "source": "/:path(.*\\.(?:php|asp|aspx|jsp|cgi|bak|sql|ini|log))",
+      "destination": "/api/trap?p=/:path"
+    }
+  ]
+}
