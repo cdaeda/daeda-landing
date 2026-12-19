@@ -32,7 +32,7 @@ const unb64 = (s: string) => Buffer.from(s, 'base64url').toString('utf8');
 // Real visitors browse from homes and phones; scanners rent cloud servers and fake a
 // browser user agent. These are the providers' own published range lists, so no
 // visitor IP is sent anywhere. Loaded once per warm instance, refreshed daily; a list
-// that fails to load is skipped. Azure, Hetzner and OVH publish no simple list.
+// that fails to load is skipped. Hetzner and OVH publish no list.
 type Range = { lo: bigint; hi: bigint; v6: boolean; provider: string };
 let ranges: Range[] = [];
 let rangesAt = 0;
@@ -64,14 +64,18 @@ function cidr(c: string, provider: string): Range | null {
   return { lo, hi: lo | host, v6: ip.v6, provider };
 }
 
-async function getText(url: string) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
+async function getText(url: string, headers: Record<string, string> = {}) {
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(5000) });
   if (!res.ok) throw new Error(`${url} ${res.status}`);
   return res.text();
 }
 
 const SOURCES: [string, string, (body: string) => string[]][] = [
   ['Google Cloud', 'https://www.gstatic.com/ipranges/cloud.json',
+    (b) => JSON.parse(b).prefixes.map((p: { ipv4Prefix?: string; ipv6Prefix?: string }) => p.ipv4Prefix || p.ipv6Prefix)],
+  // cloud.json is only part of Google Cloud: its serverless and some VM egress sits in
+  // ranges only goog.json (all of Google) lists. Googlebot doesn't probe for /.env.
+  ['Google', 'https://www.gstatic.com/ipranges/goog.json',
     (b) => JSON.parse(b).prefixes.map((p: { ipv4Prefix?: string; ipv6Prefix?: string }) => p.ipv4Prefix || p.ipv6Prefix)],
   ['AWS', 'https://ip-ranges.amazonaws.com/ip-ranges.json',
     (b) => { const j = JSON.parse(b); return [...j.prefixes.map((p: { ip_prefix: string }) => p.ip_prefix), ...j.ipv6_prefixes.map((p: { ipv6_prefix: string }) => p.ipv6_prefix)]; }],
@@ -81,11 +85,24 @@ const SOURCES: [string, string, (body: string) => string[]][] = [
   ['Linode/Akamai', 'https://geoip.linode.com/', (b) => b.split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(',')[0])],
 ];
 
+// Azure's list moves to a new dated URL every week; its download page names the current one.
+async function azurePrefixes(): Promise<string[]> {
+  const page = await getText('https://www.microsoft.com/en-us/download/details.aspx?id=56519', { 'User-Agent': 'Mozilla/5.0 (Macintosh)' });
+  const url = page.match(/https:\/\/download\.microsoft\.com\/[^"]*ServiceTags_Public_\d+\.json/)?.[0];
+  if (!url) throw new Error('Azure list URL not found');
+  const j = JSON.parse(await getText(url));
+  return j.values.find((v: { name: string }) => v.name === 'AzureCloud')?.properties.addressPrefixes ?? [];
+}
+
 async function loadRanges() {
-  const lists = await Promise.allSettled(SOURCES.map(async ([name, url, parse]) =>
-    parse(await getText(url)).filter(Boolean).map((c) => cidr(c, name)).filter((r): r is Range => !!r)));
+  const all: [string, Promise<string[]>][] = [
+    ...SOURCES.map(([name, url, parse]) => [name, getText(url).then(parse)] as [string, Promise<string[]>]),
+    ['Azure', azurePrefixes()],
+  ];
+  const lists = await Promise.allSettled(all.map(async ([name, p]) =>
+    (await p).filter(Boolean).map((c) => cidr(c, name)).filter((r): r is Range => !!r)));
   const next = lists.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-  lists.forEach((r, i) => r.status === 'rejected' && console.error('cloud ranges failed', SOURCES[i][0], String(r.reason)));
+  lists.forEach((r, i) => r.status === 'rejected' && console.error('cloud ranges failed', all[i][0], String(r.reason)));
   if (next.length) { ranges = next; rangesAt = Date.now(); }
 }
 
