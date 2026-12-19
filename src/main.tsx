@@ -7,6 +7,7 @@ import {daedaTheme} from './theme/daeda';
 import './theme/daeda.css';
 import './index.css';
 import App from './App.tsx';
+import {startTracking} from './track';
 
 // Visit beacon: logs the hit and alerts on new visitors (api/visit.ts).
 if (import.meta.env.PROD) {
@@ -22,6 +23,8 @@ if (import.meta.env.PROD) {
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
   }).catch(() => {});
+  // Session summary (time on site, sections, clicks) sent when the visitor leaves.
+  startTracking();
 }
 
 createRoot(document.getElementById('root')!).render(
