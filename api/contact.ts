@@ -1,3 +1,5 @@
+import { saveEvent } from '../lib/digest.js';
+
 /**
  * Contact form endpoint (Vercel Function).
  * Sends the submission to CONTACT_TO via Resend. Needs RESEND_API_KEY in the
@@ -12,9 +14,8 @@ const esc = (s: string) =>
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 /**
- * Logs a honeypot catch (prefix "honeypot", readable with `vercel logs`) and
- * emails it to HONEYPOT_TO (or CONTACT_TO) so there is a record that outlives
- * Vercel's short log retention. Never throws: the bot must still see success.
+ * Logs a honeypot catch (prefix "honeypot", readable with `vercel logs`) and saves
+ * it for the weekly digest. Never throws: the bot must still see success.
  */
 async function recordHoneypot(request: Request, body: Record<string, unknown>) {
   const h = request.headers;
@@ -32,29 +33,10 @@ async function recordHoneypot(request: Request, body: Record<string, unknown>) {
   };
   console.log('honeypot', JSON.stringify(catchRow));
 
-  const key = process.env.RESEND_API_KEY;
-  const to = process.env.HONEYPOT_TO || TO;
-  if (!key || !to) return;
-  const rows = Object.entries(catchRow).filter(([, v]) => v);
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: FROM,
-        to: [to],
-        subject: `Honeypot caught a bot${catchRow.country ? ` (${catchRow.country})` : ''}`,
-        html: `<h2 style="font-family:sans-serif">Honeypot catch on daeda.net</h2>
-          <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
-            ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">${k}</td><td style="padding:4px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}
-          </table>`,
-        text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
-      }),
-    });
-    if (!res.ok) console.error('Resend error (honeypot)', res.status, await res.text());
-  } catch (e) {
-    console.error('Honeypot email failed', e);
-  }
+  await saveEvent({
+    kind: 'form', at: catchRow.at, ip: catchRow.ip, where: catchRow.country, ua: catchRow.ua,
+    name: catchRow.name, email: catchRow.email, message: catchRow.message,
+  });
 }
 
 export async function POST(request: Request) {

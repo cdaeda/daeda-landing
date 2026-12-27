@@ -3,7 +3,7 @@
  * Records time on page (total and while the tab is visible), time spent on each
  * section, deepest scroll, clicks on links and buttons, and contact-form progress
  * (never what was typed). Each time the page is hidden or closed it sends the
- * running summary to /api/visit, which logs it and emails it (api/visit.ts).
+ * running summary to /api/visit, which logs it and saves it for the weekly digest (api/visit.ts).
  */
 
 type Ev = {t: number; what: string};

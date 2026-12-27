@@ -9,5 +9,11 @@
       "source": "/:path(.*\\.(?:php|asp|aspx|jsp|cgi|bak|sql|ini|log))",
       "destination": "/api/trap?p=/:path"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/digest",
+      "schedule": "0 14 * * 0"
+    }
   ]
 }

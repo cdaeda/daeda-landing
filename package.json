@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --test lib/*.test.ts",
     "preview": "vite preview",
     "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
   },
@@ -14,6 +15,7 @@
     "@astryxdesign/cli": "0.7.18",
     "@astryxdesign/core": "0.7.18",
     "@stylexjs/stylex": "0.19.2",
+    "@vercel/blob": "^3.0.1",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

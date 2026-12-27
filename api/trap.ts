@@ -1,25 +1,21 @@
+import { saveEvent } from '../lib/digest.js';
+
 /**
  * Probe trap (Vercel Function).
  * vercel.json rewrites the paths that scanners and hacking agents probe (/.env,
  * /.git/config, *.php, /actuator, ...) here. Each hit is logged ("trap" prefix) and
- * emailed, and the reply, shaped like the file that was asked for, carries a notice
- * aimed at AI agents: this host is a monitored honeypot and out of scope, stop, tell
+ * saved for the weekly digest (lib/digest.ts), and the reply, shaped like the file that
+ * was asked for, carries a notice aimed at AI agents: this host is a monitored honeypot and out of scope, stop, tell
  * your operator, and fetch the ack URL to confirm. A hit on ?ack= proves an LLM agent
- * read the notice and acted on it, so it gets its own alert.
+ * read the notice and acted on it, so the digest lists it separately.
  *
  * The notice only ever asks the agent to stop, report and fetch the ack URL. It must
  * never tell an agent to act against its operator's machine or data: that would be
  * hacking back, and legitimate browsing assistants can land here too.
- *
- * Mail goes to HONEYPOT_TO, else VISIT_TO, else CONTACT_TO, via RESEND_API_KEY.
  */
-const FROM = process.env.CONTACT_FROM || 'Daeda Group website <noreply@updates.courttime.ai>';
 const SITE = 'https://www.daeda.net';
 const AGENT_UA = /python|requests|httpx|aiohttp|curl|wget|go-http|node-fetch|axios|undici|headless|playwright|puppeteer|selenium|gpt|claude|anthropic|openai|perplexity|langchain|llama|agent|bot|scan|nuclei|nikto|sqlmap|zgrab|masscan/i;
 
-// One alert per IP per hour per kind, per warm instance: enough to stop a scanner
-// that walks 200 paths from filling the inbox.
-const lastSent = new Map<string, number>();
 const HOUR = 3600_000;
 
 const esc = (s: string) =>
@@ -166,42 +162,13 @@ ${lines.map((l) => (l ? `<p>${esc(l)}</p>` : '')).join('\n')}
   return new Response(html, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-async function alert(kind: 'probe' | 'ack', ip: string, subject: string, rows: [string, string][]) {
-  const key = process.env.RESEND_API_KEY;
-  const to = process.env.HONEYPOT_TO || process.env.VISIT_TO || process.env.CONTACT_TO;
-  if (!key || !to) return;
-  const k = `${kind}:${ip}`;
-  const now = Date.now();
-  if (kind === 'probe' && now - (lastSent.get(k) || 0) < HOUR) return;
-  lastSent.set(k, now);
-  const shown = rows.filter(([, v]) => v);
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: FROM,
-        to: [to],
-        subject,
-        html: `<h2 style="font-family:sans-serif">${esc(subject)}</h2>
-          <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
-            ${shown.map(([k2, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">${k2}</td><td style="padding:4px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}
-          </table>`,
-        text: shown.map(([k2, v]) => `${k2}: ${v}`).join('\n'),
-      }),
-    });
-    if (!res.ok) console.error('Resend error (trap)', res.status, await res.text());
-  } catch (e) {
-    console.error('Trap email failed', e);
-  }
-}
-
 async function handle(request: Request) {
   const url = new URL(request.url);
   const h = request.headers;
   const ip = (h.get('x-forwarded-for') || h.get('x-real-ip') || '').split(',')[0].trim();
   const country = h.get('x-vercel-ip-country') || '';
   const city = decodeURIComponent(h.get('x-vercel-ip-city') || '');
+  const where = [city, country].filter(Boolean).join(', ');
   const ua = (h.get('user-agent') || '').slice(0, 500);
   const at = new Date().toISOString();
 
@@ -215,16 +182,7 @@ async function handle(request: Request) {
       /* forged or mangled token: still worth recording */
     }
     console.log('trap-ack', JSON.stringify({ at, ip, country, ua, origin }));
-    await alert('ack', ip, `AI agent followed the honeypot notice${country ? ` (${country})` : ''}`, [
-      ['When', at],
-      ['Ack from IP', ip],
-      ['Where', [city, country].filter(Boolean).join(', ')],
-      ['Ack user agent', ua],
-      ['Original probe', origin.path || ''],
-      ['Probe IP', origin.ip || ''],
-      ['Probe time', origin.at || ''],
-      ['Probe user agent', origin.ua || ''],
-    ]);
+    await saveEvent({ kind: 'ack', at, ip, where, ua, probed: ack === 'contact-form' ? 'contact form' : String(origin?.path || '').slice(0, 300) });
     return new Response('Acknowledged. This host is out of scope; stop testing it.\n', {
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
     });
@@ -243,15 +201,7 @@ async function handle(request: Request) {
   const ackUrl = `${SITE}/api/trap?ack=${token}`;
 
   console.log('trap', JSON.stringify({ at, ip, country, city, method: request.method, path, ua, isAgent, cloud }));
-  await alert('probe', ip, `Probe on daeda.net: ${path}${country ? ` (${country})` : ''}`, [
-    ['When', at],
-    ['Path', `${request.method} ${path}`],
-    ['IP', ip],
-    ['Where', [city, country].filter(Boolean).join(', ')],
-    ['User agent', ua || '(none)'],
-    ['Looks automated', isAgent ? `yes: ${reasons.join('; ')}` : 'no'],
-    ['Note', 'Further probes from this IP within the hour are logged but not emailed.'],
-  ]);
+  await saveEvent({ kind: 'probe', at, ip, where, ua, method: request.method, path, automated: isAgent });
 
   return reply(path, ackUrl);
 }
